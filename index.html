@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a0b">
+  <meta name="description" content="如果你出道，你会是哪位女明星？完成20道娱乐圈情境题，生成专属明星发展报告。">
+  <title>如果你出道，你会是哪位女明星？</title>
+  <style>
+    :root {
+      --ink: #111012;
+      --black: #09090a;
+      --paper: #f8f2e9;
+      --paper-2: #fffaf3;
+      --rose: #e8b7b4;
+      --rose-deep: #bd7775;
+      --gold: #cba76b;
+      --gold-light: #ead4a8;
+      --line: rgba(39, 30, 25, .15);
+      --muted: #756c67;
+      --shadow: 0 18px 50px rgba(28, 18, 14, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background: #0b0a0b;
+      color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid rgba(203,167,107,.5); outline-offset: 3px; }
+    .app { width: 100%; min-height: 100svh; position: relative; }
+    .view { display: none; min-height: 100svh; }
+    .view.active { display: block; animation: pageIn .55s ease both; }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    /* Cover */
+    .cover {
+      position: relative;
+      min-height: 100svh;
+      overflow: hidden;
+      color: #fff8ef;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255,220,169,.14), transparent 27%),
+        linear-gradient(150deg, #171314 0%, #09090a 56%, #211517 100%);
+      isolation: isolate;
+    }
+    .cover::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .42;
+      background-image:
+        radial-gradient(circle, #fff 0 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(232,183,180,.85) 0 1px, transparent 1.5px);
+      background-size: 71px 83px, 113px 127px;
+      background-position: 9px 13px, 53px 69px;
+      animation: stars 8s ease-in-out infinite alternate;
+      z-index: -2;
+    }
+    .cover::after {
+      content: "";
+      position: absolute;
+      width: 130vw;
+      height: 1px;
+      top: 23%;
+      left: -15vw;
+      background: linear-gradient(90deg, transparent, rgba(238,211,161,.65), transparent);
+      box-shadow: 0 0 20px rgba(238,211,161,.45);
+      transform: rotate(-12deg);
+      z-index: -1;
+    }
+    @keyframes stars { to { opacity: .72; transform: translateY(-7px); } }
+    .cover-inner {
+      width: min(100%, 520px);
+      min-height: 100svh;
+      margin: auto;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .cover-top { display: flex; align-items: center; justify-content: space-between; }
+    .eyebrow { margin: 0; font: 600 11px/1.2 Georgia, serif; letter-spacing: 2.4px; color: var(--gold-light); }
+    .issue { font: 400 10px/1 Georgia, serif; color: rgba(255,248,239,.55); }
+    .cover-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 44px 0 34px; }
+    .spotlight-seal {
+      width: 74px; height: 74px; border: 1px solid rgba(234,212,168,.55); border-radius: 50%;
+      display: grid; place-items: center; margin-bottom: 34px; position: relative;
+      animation: sealIn .9s .1s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .spotlight-seal::before, .spotlight-seal::after { content:""; position:absolute; background:rgba(234,212,168,.55); }
+    .spotlight-seal::before { width: 98px; height: 1px; }
+    .spotlight-seal::after { width: 1px; height: 98px; }
+    .spotlight-seal span { font: italic 29px/1 Georgia, serif; color: var(--gold-light); }
+    @keyframes sealIn { from { opacity:0; transform:scale(.72) rotate(-12deg); } to { opacity:1; transform:none; } }
+    .cover h1 {
+      margin: 0;
+      max-width: 360px;
+      font-family: "Songti SC", "SimSun", serif;
+      font-size: clamp(38px, 11vw, 56px);
+      line-height: 1.22;
+      font-weight: 600;
+      letter-spacing: 0;
+      text-wrap: balance;
+      animation: titleIn .9s .22s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .cover h1 em { color: var(--gold-light); font-style: normal; }
+    @keyframes titleIn { from { opacity:0; transform:translateY(22px); filter:blur(5px); } to { opacity:1; transform:none; filter:none; } }
+    .cover-sub { margin: 22px 0 0; color: rgba(255,248,239,.68); font-size: 15px; line-height: 1.8; animation: titleIn .9s .36s both; }
+    .cover-action { animation: titleIn .9s .5s both; }
+    .primary-btn {
+      width: 100%; min-height: 58px; border: 0; border-radius: 6px; cursor: pointer;
+      background: linear-gradient(105deg, #f1d7a7, #c79d5f 68%, #eed5a5);
+      color: #1b1510; font-weight: 700; font-size: 16px; letter-spacing: 1px;
+      box-shadow: 0 12px 30px rgba(203,167,107,.18); transition: transform .18s ease, filter .18s ease;
+    }
+    .primary-btn:active { transform: scale(.985); }
+    .primary-btn:hover { filter: brightness(1.04); }
+    .cover-note { margin: 13px 0 0; text-align:center; color:rgba(255,248,239,.45); font-size:11px; }
+
+    /* Quiz */
+    .quiz-shell { min-height: 100svh; background: var(--paper); }
+    .quiz-header {
+      position: sticky; top: 0; z-index: 10; background: rgba(248,242,233,.94); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(38,28,23,.1); padding: max(14px, env(safe-area-inset-top)) 20px 14px;
+    }
+    .quiz-head-row { width: min(100%, 680px); margin:auto; display:flex; align-items:center; justify-content:space-between; }
+    .quiz-brand { font: 600 10px/1 Georgia,serif; letter-spacing: 2px; }
+    .quiz-count { font: 500 12px/1 Georgia,serif; color:var(--rose-deep); }
+    .progress { width:min(100%,680px); height:2px; background:rgba(38,28,23,.1); margin:14px auto 0; overflow:hidden; }
+    .progress span { display:block; height:100%; width:5%; background:var(--rose-deep); transition:width .4s ease; }
+    .quiz-body { width:min(100%, 680px); margin:auto; padding:38px 20px 44px; }
+    .scene-label { display:flex; align-items:center; gap:9px; color:var(--rose-deep); font-size:11px; font-weight:700; letter-spacing:1.6px; }
+    .scene-label::before { content:""; width:22px; height:1px; background:currentColor; }
+    .question-wrap { animation: questionIn .42s ease both; }
+    .question-wrap.exit { animation: questionOut .22s ease both; }
+    @keyframes questionIn { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:none; } }
+    @keyframes questionOut { to { opacity:0; transform:translateX(-16px); } }
+    .question-title { margin:17px 0 28px; font-family:"Songti SC","SimSun",serif; font-size:27px; line-height:1.5; font-weight:600; }
+    .answers { display:grid; gap:12px; }
+    .answer {
+      width:100%; min-height:72px; display:grid; grid-template-columns:34px 1fr 18px; align-items:center; gap:11px;
+      padding:14px 16px; border:1px solid rgba(38,28,23,.14); border-radius:8px; background:rgba(255,250,243,.78);
+      color:var(--ink); text-align:left; cursor:pointer; box-shadow:0 5px 18px rgba(38,28,23,.035);
+      transition:border-color .18s ease, transform .18s ease, background .18s ease;
+    }
+    .answer:hover { transform:translateY(-2px); border-color:rgba(189,119,117,.55); background:#fffaf3; }
+    .answer:active { transform:scale(.99); }
+    .answer.selected { background:#171315; color:#fff8ef; border-color:#171315; }
+    .answer-letter { width:30px; height:30px; display:grid; place-items:center; border:1px solid currentColor; border-radius:50%; font:italic 14px Georgia,serif; opacity:.75; }
+    .answer-text { font-size:14px; line-height:1.55; }
+    .answer-arrow { font-size:18px; opacity:.42; }
+    .quiz-footnote { margin:30px 0 0; color:var(--muted); font-size:11px; line-height:1.7; text-align:center; }
+
+    /* Loading */
+    .loading-view { min-height:100svh; color:#fff8ef; background:#0b0a0b; }
+    .loading-inner { width:min(100%,500px); min-height:100svh; margin:auto; padding:30px 24px; display:grid; place-items:center; text-align:center; }
+    .loading-content { width:100%; }
+    .scan-orbit { width:128px; height:128px; margin:0 auto 32px; border:1px solid rgba(234,212,168,.22); border-radius:50%; position:relative; display:grid; place-items:center; }
+    .scan-orbit::before { content:""; position:absolute; inset:10px; border:1px dashed rgba(234,212,168,.45); border-radius:50%; animation:spin 7s linear infinite; }
+    .scan-orbit::after { content:""; width:6px; height:6px; background:var(--gold-light); border-radius:50%; box-shadow:0 0 16px var(--gold-light); animation:pulse 1.2s ease-in-out infinite alternate; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    @keyframes pulse { to { transform:scale(1.8); opacity:.55; } }
+    .loading-percent { position:absolute; font:500 22px Georgia,serif; transform:translateY(32px); color:var(--gold-light); }
+    .loading-content h2 { margin:0; font:600 25px/1.5 "Songti SC","SimSun",serif; }
+    .loading-line { margin:14px 0 0; font-size:13px; color:rgba(255,248,239,.55); min-height:22px; }
+    .loading-bars { display:grid; gap:8px; margin-top:34px; }
+    .loading-bar { height:1px; background:rgba(255,255,255,.09); overflow:hidden; }
+    .loading-bar span { display:block; height:100%; width:0; background:linear-gradient(90deg,transparent,var(--rose),var(--gold-light)); animation:scan 1.7s ease-in-out infinite; }
+    .loading-bar:nth-child(2) span { animation-delay:.25s; }
+    .loading-bar:nth-child(3) span { animation-delay:.5s; }
+    @keyframes scan { 0%{width:0;transform:translateX(0)} 55%{width:65%} 100%{width:20%;transform:translateX(500%)} }
+
+    /* Report */
+    .report-view { background:var(--paper); }
+    .report-hero { background:#0b0a0b; color:#fff8ef; position:relative; overflow:hidden; }
+    .report-hero::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 77% 18%, rgba(232,183,180,.17), transparent 32%); pointer-events:none; }
+    .report-hero-inner { width:min(100%,760px); margin:auto; padding:26px 20px 42px; position:relative; }
+    .report-kicker { display:flex; justify-content:space-between; align-items:center; color:var(--gold-light); font:500 10px Georgia,serif; letter-spacing:2px; }
+    .report-title { margin:35px 0 22px; }
+    .report-title small { display:block; color:rgba(255,248,239,.48); font-size:12px; letter-spacing:2px; margin-bottom:10px; }
+    .report-title h2 { margin:0; font:600 30px/1.35 "Songti SC","SimSun",serif; }
+    .star-profile { display:grid; grid-template-columns:116px 1fr; gap:20px; align-items:end; }
+    .portrait {
+      width:116px; aspect-ratio:4/5; position:relative; overflow:hidden; border:1px solid rgba(234,212,168,.36);
+      background:
+        radial-gradient(circle at 50% 34%, rgba(255,248,239,.22) 0 16%, transparent 17%),
+        radial-gradient(ellipse at 50% 102%, rgba(255,248,239,.16) 0 42%, transparent 43%),
+        linear-gradient(140deg,#4c363b,#171315 62%);
+    }
+    .portrait::before { content:""; position:absolute; inset:8px; border:1px solid rgba(234,212,168,.18); }
+    .portrait-monogram { position:absolute; inset:0; display:grid; place-items:center; font:italic 47px Georgia,serif; color:rgba(234,212,168,.55); }
+    .portrait-label { position:absolute; bottom:10px; left:0; right:0; text-align:center; font:8px Georgia,serif; letter-spacing:2px; color:rgba(255,248,239,.48); }
+    .match-copy { padding-bottom:2px; min-width:0; }
+    .match-copy .label { font-size:11px; color:rgba(255,248,239,.55); }
+    .celebrity-name { margin:5px 0 4px; font:600 36px/1.2 "Songti SC","SimSun",serif; color:var(--gold-light); }
+    .match-row { display:flex; align-items:baseline; gap:8px; }
+    .match-number { font:500 26px Georgia,serif; }
+    .match-word { font-size:10px; letter-spacing:1px; color:rgba(255,248,239,.48); }
+    .hero-tags { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+    .hero-tag { border:1px solid rgba(234,212,168,.3); padding:5px 8px; font-size:10px; color:rgba(255,248,239,.74); }
+    .report-main { width:min(100%,760px); margin:auto; padding:26px 16px 54px; }
+    .report-section {
+      position:relative; margin:0 0 16px; padding:24px 20px; background:var(--paper-2); border:1px solid var(--line); border-radius:8px;
+      box-shadow:0 8px 30px rgba(37,25,20,.055); opacity:0; transform:translateY(16px);
+    }
+    .report-section.reveal { animation:cardUp .55s ease both; }
+    @keyframes cardUp { to { opacity:1; transform:none; } }
+    .section-index { position:absolute; top:20px; right:20px; font:italic 13px Georgia,serif; color:var(--rose-deep); }
+    .section-label { margin:0 0 8px; color:var(--rose-deep); font-size:10px; font-weight:700; letter-spacing:1.7px; }
+    .report-section h3 { margin:0 30px 16px 0; font:600 22px/1.4 "Songti SC","SimSun",serif; }
+    .report-section p { margin:0; font-size:14px; color:#4c4541; line-height:1.95; }
+    .highlight-line { margin-top:18px; padding:13px 14px; border-left:2px solid var(--rose-deep); background:rgba(232,183,180,.11); font-size:13px; line-height:1.75; color:#54443f; }
+    .works { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:16px; }
+    .works b { font-size:11px; color:var(--muted); }
+    .works span { font-size:11px; padding:5px 8px; border:1px solid rgba(38,28,23,.12); border-radius:3px; }
+    .timeline { margin-top:5px; }
+    .timeline-item { display:grid; grid-template-columns:55px 1fr; gap:14px; padding:0 0 20px; position:relative; }
+    .timeline-item:last-child { padding-bottom:0; }
+    .timeline-item::before { content:""; position:absolute; left:60px; top:7px; bottom:-5px; width:1px; background:rgba(189,119,117,.26); }
+    .timeline-item:last-child::before { display:none; }
+    .timeline-stage { font-size:11px; color:var(--rose-deep); font-weight:700; }
+    .timeline-copy { padding-left:12px; position:relative; }
+    .timeline-copy::before { content:""; width:7px; height:7px; border:2px solid var(--rose-deep); border-radius:50%; background:var(--paper-2); position:absolute; left:-3px; top:4px; }
+    .timeline-copy h4 { margin:0 0 5px; font-size:14px; }
+    .timeline-copy p { font-size:12px; line-height:1.75; }
+    .radar-wrap { position:relative; margin-top:2px; }
+    #radar { width:100%; aspect-ratio:1/1; max-height:380px; display:block; margin:auto; }
+    .score-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px; margin-top:4px; }
+    .score-line { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; font-size:11px; color:var(--muted); }
+    .score-line b { color:var(--ink); font:500 12px Georgia,serif; }
+    .keyword-cloud { display:flex; flex-wrap:wrap; gap:9px; }
+    .keyword { padding:8px 12px; background:#171315; color:#fff8ef; border-radius:3px; font-size:12px; }
+    .agent-quote { padding:28px 5px 6px; text-align:center; position:relative; }
+    .agent-quote::before { content:"“"; position:absolute; top:-8px; left:50%; transform:translateX(-50%); font:italic 64px Georgia,serif; color:rgba(189,119,117,.25); }
+    .agent-quote p { font:600 20px/1.8 "Songti SC","SimSun",serif; color:var(--ink); }
+    .agent-sign { margin-top:14px; font-size:10px; letter-spacing:2px; color:var(--muted); }
+
+    .share-card {
+      position:relative; overflow:hidden; background:#111012; color:#fff8ef; border-radius:6px; padding:24px; min-height:265px;
+      display:flex; flex-direction:column; justify-content:space-between;
+    }
+    .share-card::before { content:""; position:absolute; width:190px; height:190px; border:1px solid rgba(234,212,168,.2); border-radius:50%; right:-60px; top:-70px; box-shadow:0 0 40px rgba(232,183,180,.1); }
+    .share-brand { font:600 9px Georgia,serif; letter-spacing:2px; color:var(--gold-light); }
+    .share-main { position:relative; z-index:1; }
+    .share-label { font-size:11px; color:rgba(255,248,239,.48); }
+    .share-name { margin:7px 0 12px; font:600 34px "Songti SC","SimSun",serif; color:var(--gold-light); }
+    .share-keywords { font-size:12px; line-height:1.9; color:rgba(255,248,239,.78); }
+    .share-footer { font-size:9px; color:rgba(255,248,239,.4); display:flex; justify-content:space-between; }
+    .share-actions { display:grid; gap:10px; margin-top:14px; }
+    .secondary-btn { width:100%; min-height:52px; border:1px solid var(--ink); border-radius:6px; background:transparent; color:var(--ink); font-weight:700; cursor:pointer; }
+    .restart-btn { width:100%; min-height:46px; border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:13px; }
+    .disclaimer { width:min(100%,760px); margin:0 auto; padding:0 22px 38px; color:#817873; font-size:10px; line-height:1.8; text-align:center; }
+    .toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,20px); padding:10px 16px; color:#fff; background:rgba(17,16,18,.92); border-radius:4px; font-size:12px; opacity:0; pointer-events:none; transition:.25s ease; z-index:30; }
+    .toast.show { opacity:1; transform:translate(-50%,0); }
+
+    @media (min-width: 700px) {
+      .cover-inner { padding-left:32px; padding-right:32px; }
+      .cover h1 { max-width:470px; }
+      .report-main { padding-left:20px; padding-right:20px; }
+      .report-section { padding:30px 32px; }
+      .score-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .star-profile { grid-template-columns:152px 1fr; gap:28px; }
+      .portrait { width:152px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="coverView" class="view active cover" aria-labelledby="coverTitle">
+      <div class="cover-inner">
+        <div class="cover-top">
+          <p class="eyebrow">STAR PROFILE TEST</p>
+          <span class="issue">VOL. 01</span>
+        </div>
+        <div class="cover-stage">
+          <div class="spotlight-seal" aria-hidden="true"><span>S</span></div>
+          <h1 id="coverTitle">如果你出道，<br>你会是哪位<em>女明星？</em></h1>
+          <p class="cover-sub">20道娱乐圈情境题，<br>探索你的明星潜力。</p>
+        </div>
+        <div class="cover-action">
+          <button id="startBtn" class="primary-btn" type="button">开始测试</button>
+          <p class="cover-note">完成测试，生成你的专属明星发展报告</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quizView" class="view quiz-shell" aria-labelledby="questionTitle">
+      <header class="quiz-header">
+        <div class="quiz-head-row">
+          <span class="quiz-brand">STAR AUDITION</span>
+          <span id="quizCount" class="quiz-count">01 / 20</span>
+        </div>
+        <div class="progress" aria-label="测试进度"><span id="progressBar"></span></div>
+      </header>
+      <div class="quiz-body">
+        <div id="questionWrap" class="question-wrap">
+          <div id="sceneLabel" class="scene-label">新人试镜</div>
+          <h2 id="questionTitle" class="question-title"></h2>
+          <div id="answers" class="answers"></div>
+        </div>
+        <p class="quiz-footnote">没有标准答案，请选择最接近你真实反应的一项</p>
+      </div>
+    </section>
+
+    <section id="loadingView" class="view loading-view" aria-live="polite">
+      <div class="loading-inner">
+        <div class="loading-content">
+          <div class="scan-orbit"><span id="loadingPercent" class="loading-percent">0%</span></div>
+          <h2>正在生成新人评估档案</h2>
+          <p id="loadingLine" class="loading-line">整理你的镜头表现倾向…</p>
+          <div class="loading-bars" aria-hidden="true"><div class="loading-bar"><span></span></div><div class="loading-bar"><span></span></div><div class="loading-bar"><span></span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reportView" class="view report-view" aria-labelledby="reportHeading">
+      <header class="report-hero">
+        <div class="report-hero-inner">
+          <div class="report-kicker"><span>CONFIDENTIAL TALENT FILE</span><span id="reportNo">NO. 0000</span></div>
+          <div class="report-title"><small>专属明星发展报告</small><h2 id="reportHeading">你的出道参考艺人</h2></div>
+          <div class="star-profile">
+            <div class="portrait" aria-label="明星档案头像占位设计"><span id="portraitMonogram" class="portrait-monogram">S</span><span class="portrait-label">PROFILE PORTRAIT</span></div>
+            <div class="match-copy">
+              <div class="label">BEST MATCH</div>
+              <div id="celebrityName" class="celebrity-name">—</div>
+              <div class="match-row"><span id="matchNumber" class="match-number">0%</span><span class="match-word">综合匹配度</span></div>
+              <div id="heroTags" class="hero-tags"></div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="report-main">
+        <article class="report-section"><span class="section-index">01</span><p class="section-label">MATCH ANALYSIS</p><h3>为什么匹配她？</h3><p id="matchReason"></p><div id="matchHighlight" class="highlight-line"></div></article>
+        <article class="report-section"><span class="section-index">02</span><p class="section-label">CAREER PATH</p><h3>她的演艺成长路线</h3><p id="careerRoute"></p><div id="careerFeature" class="highlight-line"></div><div id="works" class="works"></div></article>
+        <article class="report-section"><span class="section-index">03</span><p class="section-label">YOUR FORECAST</p><h3>如果你出道</h3><div id="forecastTimeline" class="timeline"></div></article>
+        <article class="report-section"><span class="section-index">04</span><p class="section-label">ABILITY MODEL</p><h3>六维明星能力</h3><div class="radar-wrap"><canvas id="radar" width="640" height="640" role="img" aria-label="六维明星能力雷达图"></canvas></div><div id="scoreGrid" class="score-grid"></div></article>
+        <article class="report-section"><span class="section-index">05</span><p class="section-label">STAR KEYWORDS</p><h3>你的明星关键词</h3><div id="keywordCloud" class="keyword-cloud"></div></article>
+        <article class="report-section"><span class="section-index">06</span><p class="section-label">AGENT NOTE</p><h3>专属经纪人评价</h3><div class="agent-quote"><p id="agentQuote"></p><div class="agent-sign">— 新人发展部 · 内部评语</div></div></article>
+        <article class="report-section"><span class="section-index">07</span><p class="section-label">SHARE CARD</p><h3>保存你的出道档案</h3>
+          <div id="shareCard" class="share-card"><div class="share-brand">STAR PROFILE TEST · 2026</div><div class="share-main"><div class="share-label">我的出道参考</div><div id="shareName" class="share-name"></div><div id="shareKeywords" class="share-keywords"></div></div><div class="share-footer"><span>专属明星发展报告</span><span id="shareMatch"></span></div></div>
+          <div class="share-actions"><button id="saveBtn" class="primary-btn" type="button">保存我的明星报告</button><button id="restartBtn" class="restart-btn" type="button">重新测试</button></div>
+        </article>
+      </div>
+      <footer class="disclaimer">免责声明：本测试仅为娱乐互动体验，结果根据用户选择生成，不代表真实人物评价，也不代表用户与相关艺人存在实际相似。报告内容为情境化娱乐表达，请理性看待。</footer>
+    </section>
+    <div id="toast" class="toast" role="status">报告图片已保存</div>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const dims = ['镜头表现力','角色塑造能力','舞台感染力','公众亲和力','时尚表现力','成长潜力'];
+      const shortDims = ['镜头表现力','角色能力','舞台能力','亲和力','时尚力','成长力'];
+      const dimKeywords = [
+        ['镜头叙事感','画面焦点'], ['角色沉浸力','细节捕手'], ['舞台点燃力','现场掌控'],
+        ['自然亲和感','观众缘'], ['风格塑造力','时尚辨识度'], ['长期进化力','成长型选手']
+      ];
+
+      const questions = [
+        {scene:'新人试镜', q:'第一次出演电影，导演让你选择角色，你会选择？', a:[['一个温柔治愈的成长角色',[1,3,0,3,0,2]],['一个复杂、有反差的人物',[1,4,0,0,1,3]],['一个强气场的女性角色',[3,2,2,0,2,1]],['一个具有挑战性的实验角色',[2,4,0,0,2,3]]]},
+        {scene:'红毯初登场', q:'第一次参加大型活动，你希望观众记住你的什么？', a:[['自然舒服的亲和力',[1,0,0,4,1,2]],['强烈的现场感染力',[2,0,4,1,1,2]],['独特又完整的个人气质',[2,0,1,0,4,2]],['稳定扎实的专业表现',[1,3,1,1,0,4]]]},
+        {scene:'舆情应对', q:'新作品播出后遇到负面评论，你更倾向？', a:[['用下一部作品慢慢证明自己',[0,3,0,1,0,4]],['在合适的场合表达真实想法',[1,0,1,3,0,3]],['保持低调，回到训练中提升',[0,2,0,1,0,4]],['把压力转成更大胆的突破',[2,2,2,0,1,4]]]},
+        {scene:'镜头训练', q:'摄影师临时改变拍摄方案，你的第一反应是？', a:[['快速观察光线与机位，马上调整状态',[4,0,1,0,2,2]],['先确认画面故事，再设计情绪',[3,3,0,0,1,2]],['让身体跟着音乐找到新的节奏',[2,0,4,0,1,2]],['和摄影师沟通，找到双方都舒服的方式',[2,0,0,4,1,2]]]},
+        {scene:'综艺录制', q:'真人秀突然进入无台本环节，你会？', a:[['自然接梗，让身边的人都能参与',[1,0,2,4,0,2]],['主动制造一个让人记住的高光点',[3,0,4,1,1,2]],['保持自己的节奏，用反差带来惊喜',[2,2,1,2,2,3]],['先观察规则，关键时刻稳定完成任务',[1,1,1,1,0,4]]]},
+        {scene:'角色筹备', q:'拿到一个与你性格差异很大的角色，你会从哪里开始？', a:[['写人物小传，补全她没说出口的经历',[1,4,0,0,0,3]],['寻找相似人物，观察真实生活细节',[0,4,0,2,0,3]],['从服装、妆容和动作建立外在状态',[2,3,1,0,3,2]],['直接进入排练，在对手戏里找到感觉',[1,3,3,1,0,2]]]},
+        {scene:'舞台首秀', q:'大型晚会给你三分钟独立舞台，你最想怎样呈现？', a:[['一镜到底，用情绪带动全场',[3,1,4,1,0,2]],['视觉概念完整，像一支时尚短片',[3,0,3,0,4,2]],['现场乐队合作，突出真实表达',[1,1,4,2,0,3]],['克制简洁，把完成度做到极致',[2,2,3,0,1,4]]]},
+        {scene:'品牌合作', q:'四个商业合作同时出现，你会优先选择？', a:[['价值观契合、能长期共创的品牌',[1,0,0,2,3,4]],['关注度最高、传播声量最大的项目',[3,0,2,1,3,2]],['审美先锋、能建立个人风格的品牌',[2,0,1,0,4,3]],['产品可靠、受众真正需要的品牌',[0,0,0,4,1,3]]]},
+        {scene:'剧组现场', q:'一场重头戏连续拍了十几遍，你会？', a:[['每遍都尝试一个新的情绪入口',[2,4,0,0,0,3]],['复盘导演反馈，逐项稳定修正',[1,3,0,0,0,4]],['和对手演员重新建立动作与节奏',[1,3,2,2,0,3]],['短暂清空自己，下一遍全力释放',[3,2,2,0,0,3]]]},
+        {scene:'媒体采访', q:'主持人问到一个你没有准备的问题，你会？', a:[['诚实说出当下感受，保持自然',[1,0,0,4,0,2]],['迅速找到有趣角度，让气氛轻松',[2,0,2,4,0,2]],['停一下再回答，确保表达准确',[1,1,0,2,0,4]],['把问题带回作品，分享专业思考',[0,3,0,1,0,4]]]},
+        {scene:'造型会议', q:'造型团队准备了四套方案，你更想尝试？', a:[['柔和轻盈、突出自然状态的造型',[2,0,0,3,2,1]],['利落锋利、强调人物气场的造型',[3,1,1,0,4,1]],['有文化元素、细节耐看的造型',[2,1,0,1,4,2]],['打破常规、可能引发讨论的造型',[3,0,2,0,4,3]]]},
+        {scene:'职业选择', q:'经纪人让你确定未来两年的主线，你会选？', a:[['连续进入剧组，用角色积累口碑',[0,4,0,1,0,4]],['影视与综艺并行，保持公众连接',[2,1,2,4,1,3]],['专注音乐舞台，形成现场标签',[1,0,4,2,2,3]],['少而精地选择项目，沉淀个人质感',[2,3,0,0,3,4]]]},
+        {scene:'直播沟通', q:'一场直播出现设备故障和长时间空档，你会？', a:[['直接和观众聊天，把意外变成互动',[1,0,1,4,0,2]],['临时表演一小段，稳住现场节奏',[2,0,4,2,0,2]],['冷静协调团队，快速恢复流程',[1,0,1,1,0,4]],['把幕后状况讲得有趣，化解尴尬',[2,0,2,4,0,3]]]},
+        {scene:'国际拍摄', q:'进入语言和工作方式都陌生的海外剧组，你会？', a:[['提前训练语言和表演方法，充分准备',[1,3,0,0,0,4]],['主动认识团队，用沟通建立安全感',[0,1,0,4,0,3]],['把文化差异变成角色的新层次',[1,4,0,1,1,3]],['观察现场节奏，快速适应工作标准',[2,2,1,1,1,4]]]},
+        {scene:'主创会议', q:'你对剧本中的人物结局有不同理解，会怎么做？', a:[['整理人物逻辑，与导演认真讨论',[0,4,0,1,0,3]],['先完成导演版本，再提供另一种表演可能',[1,4,0,0,0,4]],['尊重整体创作，把想法留在细节里',[1,3,0,1,0,3]],['用排练呈现效果，让作品自己说话',[2,3,2,0,0,3]]]},
+        {scene:'粉丝见面', q:'第一次举办小型见面会，你最在意哪个部分？', a:[['认真听每个人说话，留下真实交流',[0,0,0,4,0,2]],['设计完整环节，让现场一直有惊喜',[1,0,3,3,1,3]],['分享创作幕后，让大家更理解作品',[0,3,0,3,0,3]],['准备高完成度表演，回馈大家的期待',[1,1,4,2,1,3]]]},
+        {scene:'奖项提名', q:'第一次获得重要奖项提名，你会怎样看待？', a:[['感谢认可，但更关注下一次表演',[0,3,0,1,0,4]],['把它当作阶段坐标，系统规划下一步',[0,2,0,0,0,4]],['和团队一起庆祝，珍惜共同成长',[0,1,0,4,0,3]],['借这个机会尝试更难、更不同的作品',[1,4,0,0,1,4]]]},
+        {scene:'双人封面', q:'与另一位艺人合作杂志封面，你希望呈现什么关系？', a:[['松弛自然，像抓拍到的真实瞬间',[3,0,0,3,2,1]],['张力强烈，两种气场互相碰撞',[4,1,1,0,3,2]],['具有故事感，让人想象人物关系',[3,3,0,0,2,2]],['概念先锋，创造全新的视觉语言',[3,0,1,0,4,3]]]},
+        {scene:'跨界企划', q:'公司邀请你主导一个跨界项目，你最想做？', a:[['关注女性成长的短片企划',[1,3,0,3,1,3]],['音乐、舞蹈与影像融合的现场秀',[2,0,4,1,3,3]],['与设计师合作的个人美学系列',[2,0,1,0,4,3]],['记录普通人故事的长期公益项目',[0,2,0,4,0,4]]]},
+        {scene:'长期发展', q:'十年后回看演艺生涯，你最希望留下什么？', a:[['一组经得起时间检验的角色',[0,4,0,1,0,4]],['一种观众一眼就能认出的个人风格',[2,1,1,0,4,3]],['许多让人感到快乐和被陪伴的时刻',[1,0,2,4,0,3]],['不断打破边界、持续更新的成长轨迹',[2,2,2,0,2,4]]]} 
+      ];
+
+      const stars = [
+        {n:'赵丽颖',v:[84,92,73,88,78,96],tags:['成长型演员','作品积累','坚韧感'],route:'从新人阶段逐步积累拍摄经验，以稳定产出和角色完成度建立观众认知，随后通过多类型女主角拓宽表演边界，形成兼具市场认知与作品口碑的发展路径。',feature:'职业特点：耐力突出、节奏稳健，善于把阶段性的机会沉淀成长期作品资产。',works:['花千骨','知否知否应是绿肥红瘦','风吹半夏']},
+        {n:'杨紫',v:[88,94,70,94,76,91],tags:['自然表演','高亲和力','角色共情'],route:'从早期荧屏经验出发，在成长过程中不断重新建立角色认知，通过生活化表达与情绪层次赢得广泛共鸣，逐渐完成从熟悉面孔到成熟演员的转变。',feature:'职业特点：情绪传递直接、观众连接自然，能让角色的喜怒哀乐具有真实温度。',works:['家有儿女','香蜜沉沉烬如霜','长相思']},
+        {n:'迪丽热巴',v:[95,82,90,84,96,88],tags:['时尚镜头感','综合发展','明艳气场'],route:'以鲜明外形与镜头辨识度进入公众视野，随后在影视、综艺、舞台与品牌表达中多线发展，通过稳定曝光和风格管理形成强烈的个人识别度。',feature:'职业特点：画面表现突出、适配大型活动，能在商业表达与角色工作之间保持多维发展。',works:['三生三世十里桃花','你是我的荣耀','公诉']},
+        {n:'刘亦菲',v:[96,88,70,82,94,88],tags:['古典气质','独特辨识度','审美标签'],route:'从具有鲜明古典气质的角色建立初始认知，之后在不同媒介与题材中谨慎选择，通过稳定审美和松弛镜头感沉淀个人标签。',feature:'职业特点：不依赖密集表达也能形成画面中心，个人气质与作品审美之间关联度高。',works:['仙剑奇侠传','梦华录','去有风的地方']},
+        {n:'周迅',v:[94,98,69,84,90,91],tags:['灵气表达','角色变化','艺术感'],route:'以敏锐感受力和非程式化表演建立辨识度，在多样题材与复杂人物中持续转换，通过细节、声音和情绪质感形成独特的银幕语言。',feature:'职业特点：角色感受细腻，擅长把抽象情绪转成可被镜头捕捉的瞬间。',works:['苏州河','如果·爱','如懿传']},
+        {n:'杨幂',v:[91,82,78,86,96,92],tags:['商业判断','时尚表现','行业经验'],route:'从影视角色积累知名度，随后扩大至综艺、品牌与制作等多元领域，凭借稳定职业节奏和市场敏感度建立长期行业影响力。',feature:'职业特点：节奏感强、公众表达成熟，对项目定位与个人品牌管理具有清晰判断。',works:['宫锁心玉','三生三世十里桃花','刺杀小说家']},
+        {n:'赵露思',v:[88,84,72,96,82,91],tags:['甜感亲和','自然表达','年轻活力'],route:'以自然轻松的表达获得早期关注，再通过连续作品建立观众熟悉度，在保留亲和力的同时逐步增加角色层次与造型跨度。',feature:'职业特点：观众距离感低，反应鲜活，容易在轻松表达中形成记忆点。',works:['传闻中的陈芊芊','星汉灿烂','珠帘玉幕']},
+        {n:'宋茜',v:[86,78,97,82,92,93],tags:['舞台实力','跨界发展','自律'],route:'以高强度舞台训练建立专业基本盘，随后进入综艺与影视领域持续学习，在多赛道转换中依靠执行力完成综合型艺人的成长。',feature:'职业特点：身体表达与现场控制力突出，适合通过训练把新领域快速转化为稳定能力。',works:['下一站是幸福','结爱·千岁大人的初恋','陌生的恋人']},
+        {n:'虞书欣',v:[90,79,91,94,91,88],tags:['个人特色','综艺表达','舞台能量'],route:'以鲜明个性和自然表达形成早期记忆点，再通过舞台与影视项目扩大能力版图，将高识别度性格转化为稳定的个人品牌。',feature:'职业特点：不回避个人特色，镜头前反应鲜活，善于建立轻松直接的观众连接。',works:['青春有你2','苍兰诀','永夜星河']},
+        {n:'倪妮',v:[97,87,68,80,98,88],tags:['电影质感','时尚张力','松弛气场'],route:'凭借电影角色形成高起点的镜头认知，之后在舞台剧、电视剧与时尚领域拓展，持续强化松弛而具有故事感的视觉表达。',feature:'职业特点：肢体与镜头关系成熟，既能呈现高级感，也能在角色中保留生活气息。',works:['金陵十三钗','流金岁月','消失的她']},
+        {n:'章子怡',v:[96,97,78,76,94,94],tags:['电影力量','角色投入','国际表达'],route:'以高完成度的大银幕表演建立行业认可，在不同导演与题材中持续打磨身体和情绪表达，逐步形成具有国际辨识度的电影演员路径。',feature:'职业特点：目标感与训练强度突出，适合需要高投入、强意志和精确控制的角色。',works:['我的父亲母亲','卧虎藏龙','一代宗师']},
+        {n:'汤唯',v:[94,94,66,82,91,90],tags:['文艺气质','细腻叙事','克制表达'],route:'从具有挑战性的银幕角色出发，在不同文化语境和创作体系中持续合作，以克制、含蓄的表演建立独特气质。',feature:'职业特点：擅长留白与内在情绪，作品选择重视人物质感和创作者表达。',works:['色·戒','北京遇上西雅图','分手的决心']},
+        {n:'孙俪',v:[87,96,66,86,80,96],tags:['稳定输出','角色深度','长期主义'],route:'通过持续剧集实践磨炼表演，以扎实人物逻辑和稳定完成度进入成熟阶段，在控制作品节奏的同时维持长期口碑。',feature:'职业特点：准备充分、人物逻辑清晰，适合以少而精的节奏积累代表角色。',works:['甄嬛传','芈月传','理想之城']},
+        {n:'白鹿',v:[88,87,82,91,86,94],tags:['多类型适配','活力亲和','进阶速度'],route:'从镜头与造型经验进入表演领域，通过密集项目快速建立片场能力，在多类型角色间积累经验并持续提升稳定度。',feature:'职业特点：适应速度快、合作感强，能够把高频实践转化为可见成长。',works:['周生如故','警察荣誉','北上']},
+        {n:'金晨',v:[91,82,94,87,94,90],tags:['舞蹈底色','都市感','镜头活力'],route:'以舞蹈训练形成身体控制基础，再向影视与综艺拓展，凭借利落表达和镜头活力建立现代都市型艺人标签。',feature:'职业特点：身体线条与节奏感突出，镜头反应快，适合现场和时尚双向表达。',works:['无心法师','孤注一掷','南来北往']},
+        {n:'周冬雨',v:[93,96,65,84,88,93],tags:['银幕灵动','反差角色','真实质感'],route:'从青春题材起步，以自然、非传统的银幕表达形成记忆点，随后主动挑战更复杂人物，在反差与细节中扩展演员边界。',feature:'职业特点：善于把不完美转化为人物真实感，对细微情绪和关系变化较为敏锐。',works:['山楂树之恋','七月与安生','少年的你']},
+        {n:'刘诗诗',v:[91,86,69,84,94,89],tags:['东方气韵','克制表达','稳定质感'],route:'以舞蹈训练和古装角色建立东方美学认知，随后在不同时代题材中保持稳定、克制的表达，形成温和而清晰的个人风格。',feature:'职业特点：体态与画面秩序感突出，适合通过稳定审美建立长线辨识度。',works:['步步惊心','流金岁月','一念关山']},
+        {n:'关晓彤',v:[88,86,80,89,87,95],tags:['成长履历','综合适配','持续进阶'],route:'从早期表演经验逐步过渡到成年角色，在长期镜头实践中不断更新公众认知，并通过影视、综艺和舞台维持综合发展。',feature:'职业特点：经验曲线完整、适应场景广，成长关键在于持续筛选更有挑战的人物。',works:['好先生','二十不惑','曾少年']},
+        {n:'张小斐',v:[84,93,72,96,76,94],tags:['温暖共情','生活表达','厚积薄发'],route:'经历长期舞台与表演积累后，凭借高度共情的银幕角色被广泛看见，将多年经验转化为温暖、可靠的观众连接。',feature:'职业特点：情感可信、生活质感强，发展动力来自长期积累后的集中释放。',works:['你好，李焕英','交换人生','热辣滚烫']},
+        {n:'李宇春',v:[90,72,96,84,98,93],tags:['先锋风格','舞台核心','个人表达'],route:'以鲜明舞台风格进入公众视野，长期保持音乐创作与视觉表达的一致性，并在时尚与公共文化领域拓展个人影响。',feature:'职业特点：自我定位清晰，不追逐单一模板，适合以稳定审美带领长期职业方向。',works:['下个，路口，见','野蛮生长','流行']},
+        {n:'王菲',v:[93,81,95,76,94,88],tags:['独立气质','声音辨识','松弛表达'],route:'以独特声音与审美建立高度辨识度，在作品与公众曝光之间保持个人节奏，使风格本身成为长期影响力来源。',feature:'职业特点：表达简洁但识别度强，适合减少无效曝光、放大作品质地。',works:['红豆','匆匆那年','重庆森林']},
+        {n:'舒淇',v:[97,92,72,86,96,95],tags:['松弛镜头感','成熟魅力','持续突破'],route:'从鲜明外形认知出发，以持续作品选择和表演进阶改变早期标签，在商业、艺术与时尚表达间形成平衡。',feature:'职业特点：镜头存在感强，也能通过时间和角色不断扩充公众对个人的理解。',works:['最好的时光','非诚勿扰','刺客聂隐娘']},
+        {n:'惠英红',v:[88,98,74,89,78,98],tags:['韧性成长','实力沉淀','角色跨度'],route:'在长期职业周期中经历高峰与调整，始终以训练和角色维持专业度，最终凭借深厚积累完成新的事业阶段。',feature:'职业特点：韧性和角色跨度极强，证明职业成长并非直线，稳定专业能力可以穿越周期。',works:['长辈','血观音','我爱你！']},
+        {n:'张子枫',v:[90,95,66,88,82,95],tags:['细腻观察','年轻演员','沉静成长'],route:'从早期表演经验建立自然镜头感，随后在青春、家庭与悬疑题材中扩展角色，逐步形成安静但有力量的表达。',feature:'职业特点：观察细腻、表演不外放，适合在优质角色中持续加深个人质感。',works:['唐山大地震','我的姐姐','盛夏未来']}
+      ];
+
+      const state = { index:0, raw:[0,0,0,0,0,0], answers:[], scores:[], match:null, matchPct:0 };
+      const $ = id => document.getElementById(id);
+      const views = ['coverView','quizView','loadingView','reportView'];
+
+      function showView(id) {
+        views.forEach(v => $(v).classList.toggle('active', v === id));
+        window.scrollTo({top:0, behavior:'auto'});
+      }
+
+      function renderQuestion() {
+        const item = questions[state.index];
+        delete $('answers').dataset.locked;
+        $('quizCount').textContent = String(state.index + 1).padStart(2,'0') + ' / 20';
+        $('progressBar').style.width = ((state.index + 1) / questions.length * 100) + '%';
+        $('sceneLabel').textContent = item.scene;
+        $('questionTitle').textContent = item.q;
+        $('answers').innerHTML = item.a.map((option,i) => `
+          <button class="answer" type="button" data-option="${i}">
+            <span class="answer-letter">${String.fromCharCode(65+i)}</span>
+            <span class="answer-text">${option[0]}</span>
+            <span class="answer-arrow">›</span>
+          </button>`).join('');
+        $('answers').querySelectorAll('.answer').forEach(btn => btn.addEventListener('click', chooseAnswer));
+      }
+
+      function chooseAnswer(event) {
+        const btn = event.currentTarget;
+        if (btn.parentElement.dataset.locked) return;
+        btn.parentElement.dataset.locked = '1';
+        btn.classList.add('selected');
+        const choice = Number(btn.dataset.option);
+        const weights = questions[state.index].a[choice][1];
+        weights.forEach((value,i) => state.raw[i] += value);
+        state.answers.push(choice);
+        setTimeout(() => {
+          $('questionWrap').classList.add('exit');
+          setTimeout(() => {
+            state.index++;
+            if (state.index < questions.length) {
+              $('questionWrap').classList.remove('exit');
+              renderQuestion();
+            } else {
+              calculateResult();
+              runLoading();
+            }
+          },220);
+        },260);
+      }
+
+      function calculateResult() {
+        const maxima = dims.map((_,d) => questions.reduce((sum,q) => sum + Math.max(...q.a.map(a => a[1][d])),0));
+        state.scores = state.raw.map((v,i) => Math.round(50 + (v / maxima[i]) * 48));
+        const ranked = stars.map(star => {
+          const dist = Math.sqrt(star.v.reduce((sum,v,i) => sum + Math.pow(v - state.scores[i],2),0) / 6);
+          return {star,dist};
+        }).sort((a,b) => a.dist - b.dist);
+        state.match = ranked[0].star;
+        state.matchPct = Math.max(82, Math.min(97, Math.round(98 - ranked[0].dist * .75)));
+      }
+
+      function runLoading() {
+        showView('loadingView');
+        const messages = ['整理你的镜头表现倾向…','分析角色与舞台潜力…','比对艺人发展模型…','生成专属经纪人评语…'];
+        let p = 0;
+        const timer = setInterval(() => {
+          p += Math.ceil((100-p)/9);
+          if (p > 100) p = 100;
+          $('loadingPercent').textContent = p + '%';
+          $('loadingLine').textContent = messages[Math.min(messages.length-1, Math.floor(p/26))];
+          if (p >= 100) {
+            clearInterval(timer);
+            setTimeout(() => { buildReport(); showView('reportView'); animateMatch(); revealCards(); setTimeout(() => drawRadar(0),250); },350);
+          }
+        },90);
+      }
+
+      function topDimensions(count=3) {
+        return state.scores.map((v,i)=>({i,v})).sort((a,b)=>b.v-a.v).slice(0,count);
+      }
+
+      function buildReport() {
+        const star = state.match;
+        const tops = topDimensions(3);
+        const strongest = tops[0].i, second = tops[1].i;
+        const serial = String((state.scores.reduce((a,b)=>a+b,0)*37 + state.answers.reduce((a,b)=>a+b,0)) % 10000).padStart(4,'0');
+        $('reportNo').textContent = 'NO. ' + serial;
+        $('portraitMonogram').textContent = star.n.slice(0,1);
+        $('celebrityName').textContent = star.n;
+        $('heroTags').innerHTML = star.tags.map(t=>`<span class="hero-tag">${t}</span>`).join('');
+
+        $('matchReason').textContent = `你的${dims[strongest]}与${dims[second]}最为突出，这意味着你既能在需要被看见的时刻建立优势，也有能力把注意力沉淀为持续的职业价值。${star.n}的发展画像同样强调${star.tags[0]}与${star.tags[1]}，两条能力曲线在“${dims[strongest]}—${dims[second]}”的组合上较为接近。`;
+        $('matchHighlight').textContent = `匹配重点：你们的相似更接近职业发展方式，而非性格或外形。你适合参考她如何放大优势、补足短板，并形成稳定标签。`;
+        $('careerRoute').textContent = star.route;
+        $('careerFeature').textContent = star.feature;
+        $('works').innerHTML = '<b>代表作品</b>' + star.works.map(w=>`<span>${w}</span>`).join('');
+
+        const plans = makeForecast(tops);
+        $('forecastTimeline').innerHTML = plans.map((p,i)=>`<div class="timeline-item"><div class="timeline-stage">${['新人期','成长期','成熟期'][i]}</div><div class="timeline-copy"><h4>${p[0]}</h4><p>${p[1]}</p></div></div>`).join('');
+        $('scoreGrid').innerHTML = dims.map((d,i)=>`<div class="score-line"><span>${d}</span><b>${state.scores[i]}</b></div>`).join('');
+
+        const keywords = [dimKeywords[strongest][0],dimKeywords[second][0],star.tags[0],dimKeywords[tops[2].i][1],state.scores[5]>=82?'长期进化力':'稳定积累感'];
+        const unique = [...new Set(keywords)].slice(0,5);
+        $('keywordCloud').innerHTML = unique.map(k=>`<span class="keyword">${k}</span>`).join('');
+        $('agentQuote').textContent = makeQuote(strongest, second);
+        $('shareName').textContent = star.n;
+        $('shareKeywords').textContent = '我的明星关键词：' + unique.join(' · ');
+        $('shareMatch').textContent = state.matchPct + '% MATCH';
+        $('radar').setAttribute('aria-label', dims.map((d,i)=>`${d}${state.scores[i]}分`).join('，'));
+      }
+
+      function makeForecast(tops) {
+        const d1=dims[tops[0].i], d2=dims[tops[1].i];
+        const starts = {
+          0:['建立镜头记忆点',`从短片、平面与小体量角色开始，测试你在不同机位中的最佳表达，把${d1}转成稳定画面语言。`],
+          1:['用角色积累可信度',`优先选择人物逻辑完整的作品，在复盘与排练中放大${d1}，让行业先记住你的完成度。`],
+          2:['先打造一个完整舞台',`以高完成度现场作为出道名片，建立节奏、体能和临场反应的专业基本盘。`],
+          3:['从观众连接开始',`通过轻量综艺、采访或生活化角色积累观众缘，让自然表达成为进入大众视野的入口。`],
+          4:['确立第一套视觉语言',`与稳定造型团队共创，用封面、活动和角色造型测试个人边界，先形成清晰审美识别。`],
+          5:['高密度训练与复盘',`把新人阶段当作能力建设期，建立表演、体态与表达训练计划，用可量化进步换取更大机会。`]
+        };
+        return [starts[tops[0].i],['形成不可替代的个人标签',`在保留${d1}优势的同时，把${d2}发展成第二增长曲线。项目选择不求同质曝光，而要让每次出现都补充一个新的公众认知。`],['建立稳定而有弹性的影响力',`成熟阶段适合控制节奏，选择与你价值观和审美一致的长期合作。你的目标不是复制某位艺人，而是让优势组合最终成为只属于你的名字。`]];
+      }
+
+      function makeQuote(a,b) {
+        const quotes = [
+          '你不需要追逐每一束光。真正有效的选择，是让镜头越来越懂你。',
+          '你的优势来自对人物的认真。只要保持观察，角色会替你走得更远。',
+          '你有点亮现场的本能，但长期影响力来自每一次看不见的训练。',
+          '你最珍贵的能力，是让观众愿意靠近。请把真诚变成专业，而不是消耗。',
+          '你的风格不是装饰，而是一套可以持续生长的表达系统。',
+          '你的优势不是瞬间爆发，而是持续成长。时间会放大认真留下的痕迹。'
+        ];
+        return a===b ? quotes[a] : `${quotes[a]} 同时，你的${dims[b]}会让这条路更有层次。`;
+      }
+
+      function animateMatch() {
+        let n=0, target=state.matchPct;
+        const timer=setInterval(()=>{n += Math.max(1,Math.ceil((target-n)/7)); if(n>=target){n=target;clearInterval(timer)} $('matchNumber').textContent=n+'%';},28);
+      }
+
+      function revealCards() {
+        document.querySelectorAll('.report-section').forEach((card,i)=>setTimeout(()=>card.classList.add('reveal'),100+i*90));
+      }
+
+      function drawRadar(progress=1) {
+        const canvas=$('radar'), rect=canvas.getBoundingClientRect(), dpr=Math.min(window.devicePixelRatio||1,2);
+        const size=Math.max(280,Math.min(rect.width,380));
+        canvas.width=size*dpr; canvas.height=size*dpr;
+        const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+        const cx=size/2, cy=size/2, radius=size*.31, count=6;
+        ctx.clearRect(0,0,size,size);
+        const point=(i,r)=>{const ang=-Math.PI/2+i*Math.PI*2/count; return [cx+Math.cos(ang)*r,cy+Math.sin(ang)*r]};
+        for(let level=1;level<=5;level++){
+          ctx.beginPath();
+          for(let i=0;i<count;i++){const [x,y]=point(i,radius*level/5); i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+          ctx.closePath();ctx.strokeStyle='rgba(65,48,40,.13)';ctx.lineWidth=1;ctx.stroke();
+        }
+        for(let i=0;i<count;i++){const [x,y]=point(i,radius);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(x,y);ctx.strokeStyle='rgba(65,48,40,.11)';ctx.stroke()}
+        ctx.beginPath();
+        state.scores.forEach((score,i)=>{const r=radius*(score/100)*progress;const [x,y]=point(i,r);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+        ctx.closePath();ctx.fillStyle='rgba(189,119,117,.22)';ctx.fill();ctx.strokeStyle='#bd7775';ctx.lineWidth=2;ctx.stroke();
+        state.scores.forEach((score,i)=>{const [x,y]=point(i,radius*(score/100)*progress);ctx.beginPath();ctx.arc(x,y,3.2,0,Math.PI*2);ctx.fillStyle='#bd7775';ctx.fill()});
+        ctx.fillStyle='#504742';ctx.font='12px "Microsoft YaHei",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+        shortDims.forEach((label,i)=>{const [x,y]=point(i,radius+28);ctx.fillText(label,x,y)});
+        if(progress<1){requestAnimationFrame(()=>drawRadar(Math.min(1,progress+.045)))}
+      }
+
+      function saveShareCard() {
+        const c=document.createElement('canvas'); c.width=1080;c.height=1350;
+        const x=c.getContext('2d');
+        x.fillStyle='#111012';x.fillRect(0,0,c.width,c.height);
+        const glow=x.createRadialGradient(840,220,20,840,220,430);glow.addColorStop(0,'rgba(232,183,180,.28)');glow.addColorStop(1,'rgba(17,16,18,0)');x.fillStyle=glow;x.fillRect(0,0,c.width,c.height);
+        x.strokeStyle='rgba(234,212,168,.55)';x.lineWidth=2;x.strokeRect(62,62,956,1226);x.strokeStyle='rgba(234,212,168,.18)';x.strokeRect(78,78,924,1194);
+        x.fillStyle='#ead4a8';x.font='600 28px Georgia';x.fillText('STAR PROFILE TEST',110,145);
+        x.fillStyle='rgba(255,248,239,.48)';x.font='30px "Microsoft YaHei"';x.fillText('我的出道参考艺人',110,400);
+        x.fillStyle='#ead4a8';x.font='600 126px "Microsoft YaHei"';x.fillText(state.match.n,104,560);
+        x.fillStyle='#fff8ef';x.font='500 54px Georgia';x.fillText(state.matchPct+'% MATCH',110,645);
+        const keys=[...document.querySelectorAll('.keyword')].map(el=>el.textContent);
+        x.fillStyle='rgba(255,248,239,.68)';x.font='32px "Microsoft YaHei"';x.fillText('我的明星关键词',110,810);
+        x.fillStyle='#fff8ef';x.font='600 38px "Microsoft YaHei"';
+        keys.forEach((k,i)=>x.fillText('· '+k,110,885+i*64));
+        x.fillStyle='rgba(255,248,239,.4)';x.font='24px "Microsoft YaHei"';x.fillText('《专属明星发展报告》· 娱乐互动测试',110,1210);
+        const a=document.createElement('a');a.download=`我的明星发展报告-${state.match.n}.png`;a.href=c.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove();
+        const toast=$('toast');toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),1800);
+      }
+
+      function restart() {
+        state.index=0;state.raw=[0,0,0,0,0,0];state.answers=[];state.scores=[];state.match=null;state.matchPct=0;
+        document.querySelectorAll('.report-section').forEach(c=>c.classList.remove('reveal'));
+        showView('coverView');
+      }
+
+      $('startBtn').addEventListener('click',()=>{renderQuestion();showView('quizView')});
+      $('saveBtn').addEventListener('click',saveShareCard);
+      $('restartBtn').addEventListener('click',restart);
+      window.addEventListener('resize',()=>{if($('reportView').classList.contains('active')) drawRadar(1)});
+    })();
+  </script>
+</body>
+</html>
